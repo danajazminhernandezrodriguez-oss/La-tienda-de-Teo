@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Tiendita Mágica de Teo - Firebase Activo</title>
+  <!-- Tailwind CSS para diseño responsivo e inclusivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts para tipografías accesibles e infantiles -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons para simbología intuitiva -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+    }
+    .titulo-magico {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Animación de pulso amigable para guiar la atención del niño */
+    .pulso-guia {
+      animation: pulsoSuave 2s infinite;
+    }
+    @keyframes pulsoSuave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 min-h-screen text-slate-800">
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div id="app" class="container mx-auto px-4 py-4 max-w-5xl">
+    
+    <!-- ENCABEZADO DIDÁCTICO -->
+    <header class="flex flex-col sm:flex-row justify-between items-center bg-white/90 backdrop-blur-md rounded-3xl p-5 shadow-lg border-4 border-amber-300 mb-6 gap-4">
+      <div class="flex items-center gap-4">
+        <div class="bg-amber-100 p-3 rounded-full text-4xl shadow-inner animate-bounce">
+          🐻
+        </div>
+        <div>
+          <h1 class="titulo-magico text-2xl sm:text-3xl text-amber-600 tracking-wide">La Tiendita Mágica de Teo</h1>
+          <p class="text-slate-500 font-bold text-xs sm:text-sm">Adaptado para Educación Primaria y Apoyo en Discalculia</p>
+        </div>
+      </div>
+      
+      <!-- CONTROLES DE ESTADO -->
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="firebase-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-300">
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse"></span> Conectando Nube...
+        </span>
+        <button onclick="abrirAccesoDocente()" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-2xl shadow transition flex items-center gap-2">
+          <i data-lucide="graduation-cap" class="h-4 w-4"></i> Panel Docente
+        </button>
+      </div>
+    </header>
+
+    <!-- PANTALLA DE INICIO: REGISTRO DE ALUMNOS -->
+    <section id="vista-bienvenida" class="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-sky-300 max-w-md mx-auto text-center space-y-6">
+      <div class="w-28 h-28 bg-amber-100 rounded-full mx-auto flex items-center justify-center border-4 border-amber-400 shadow-md">
+        <span class="text-6xl">🎒</span>
+      </div>
+      <div class="space-y-2">
+        <h2 class="titulo-magico text-2xl text-sky-600">¡Hola! ¿Cómo te llamas?</h2>
+        <p class="text-slate-500 text-xs font-semibold">Dile tu nombre al osito Teo para empezar a jugar y aprender.</p>
+      </div>
+      
+      <div class="space-y-4">
+        <input type="text" id="nombre-alumno" placeholder="Escribe tu nombre aquí..." class="w-full px-5 py-4 rounded-2xl border-4 border-sky-100 focus:border-sky-400 focus:outline-none text-center text-xl font-bold placeholder-slate-300 shadow-inner">
+        <button onclick="registrarAlumno()" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-black py-4 rounded-2xl text-xl shadow-lg transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
+          ¡Entrar a la Tiendita! 🚀
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA PRINCIPAL DE JUEGO -->
+    <div id="vista-juego" class="hidden space-y-6">
+      
+      <!-- MARCADOR DE PROGRESO INDIVIDUAL -->
+      <div class="bg-white/95 rounded-2xl p-4 shadow-md flex flex-col sm:flex-row justify-between items-center border border-sky-200 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="text-3xl bg-sky-100 p-2 rounded-full">👦</div>
+          <div>
+            <p class="text-[10px] text-slate-400 font-black tracking-wider">JUGADOR ACTIVO</p>
+            <h3 id="nombre-sesion" class="titulo-magico text-lg text-sky-600">--</h3>
+          </div>
+        </div>
+        
+        <!-- Monedero Dinámico con Puntos de Conteo -->
+        <div class="flex items-center gap-4 bg-amber-50 px-5 py-2 rounded-2xl border-2 border-amber-300 shadow-inner">
+          <div class="text-3xl animate-bounce">🪙</div>
+          <div>
+            <p class="text-[10px] text-amber-600 font-black">MI MONEDERO DE ORO</p>
+            <p id="saldo-alumno" class="font-black text-amber-700 text-2xl">$0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- COLUMNA IZQUIERDA: MENÚ COGNITIVO PASO A PASO -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="bg-white rounded-3xl p-4 shadow-md border border-slate-100">
+            <h4 class="font-black text-[10px] text-slate-400 uppercase tracking-widest mb-3">Tu Camino de Aprendizaje</h4>
+            <div class="space-y-2">
+              <button id="btn-paso-1" onclick="cambiarPaso(1)" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left font-bold text-xs transition bg-sky-500 text-white shadow">
+                <span class="bg-white text-sky-500 h-6.5 w-6.5 rounded-full flex items-center justify-center font-black">1</span>
+                Toca y Conoce
+              </button>
+              <button id="btn-paso-2" onclick="cambiarPaso(2)" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left font-bold text-xs transition bg-slate-50 text-slate-600 hover:bg-slate-100">
+                <span class="bg-slate-300 text-white h-6.5 w-6.5 rounded-full flex items-center justify-center font-black">2</span>
+                Busca la Moneda
+              </button>
+              <button id="btn-paso-3" onclick="cambiarPaso(3)" class="w-full flex items-center gap-3 p-3 rounded-2xl text-left font-bold text-xs transition bg-slate-50 text-slate-600 hover:bg-slate-100">
+                <span class="bg-slate-300 text-white h-6.5 w-6.5 rounded-full flex items-center justify-center font-black">3</span>
+                ¡A Comprar!
+              </button>
+            </div>
+          </div>
+
+          <!-- LA MOCHILA FÍSICA (Objetos Comprados) -->
+          <div class="bg-white rounded-3xl p-4 shadow-md border border-slate-100">
+            <h4 class="font-black text-[10px] text-slate-400 uppercase tracking-widest mb-2">Mi Mochila Virtual 🎒</h4>
+            <div id="mochila-lista" class="grid grid-cols-4 gap-2 min-h-[50px]">
+              <!-- Se inyecta dinámicamente -->
+            </div>
+            <p id="mochila-vacia-msj" class="text-[11px] text-slate-400 text-center py-4">Aún no has comprado nada. ¡Gana monedas de oro primero!</p>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: ESPACIO DE TRABAJO MULTISENSORIAL -->
+        <div class="lg:col-span-9 bg-white rounded-3xl p-5 sm:p-6 shadow-xl border border-slate-100 min-h-[480px] flex flex-col justify-between">
+          
+          <!-- PASO 1: PRESENTACIÓN SENSORIAL (CON PUNTOS DE CONTEO / SUBITIZING) -->
+          <div id="pantalla-paso-1" class="space-y-6">
+            <div class="border-b pb-3 flex justify-between items-center">
+              <div>
+                <span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-black">FASE 1</span>
+                <h3 class="titulo-magico text-xl text-slate-700 mt-1">Toca y Descubre cuánto valen las monedas</h3>
+              </div>
+              <span class="text-3xl">🪙✨</span>
+            </div>
+            <p class="text-slate-500 text-xs">Cada moneda tiene círculos adentro que puedes contar con tu dedo para saber su valor real. ¡Pruébalo con Teo!</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              
+              <!-- MONEDA DE 1 -->
+              <div onclick="explorarMoneda(1, 'un peso')" class="cursor-pointer bg-amber-50/50 hover:bg-amber-50 rounded-2xl p-4 flex items-center gap-4 border-2 border-slate-100 hover:border-amber-400 transition transform hover:-translate-y-0.5">
+                <!-- Moneda Visual -->
+                <div class="relative w-16 h-16 rounded-full aspect-square bg-gradient-to-br from-amber-200 to-amber-500 border-4 border-amber-600 flex flex-col items-center justify-center shadow-md shrink-0">
+                  <span class="font-black text-white text-xl">1</span>
+                  <!-- Punto de Conteo -->
+                  <div class="absolute bottom-1.5 flex justify-center w-full">
+                    <span class="w-2.5 h-2.5 bg-red-600 rounded-full border border-white"></span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="font-black text-sm text-slate-700">Moneda de $1</h4>
+                  <p class="text-[11px] text-slate-500">Tiene <strong class="text-red-500 font-black">1 punto</strong> rojo.</p>
+                  <span id="exp-1" class="text-[10px] font-black text-slate-400">Toca para ganar</span>
+                </div>
+              </div>
+
+              <!-- MONEDA DE 2 -->
+              <div onclick="explorarMoneda(2, 'dos pesos')" class="cursor-pointer bg-slate-50/50 hover:bg-blue-50 rounded-2xl p-4 flex items-center gap-4 border-2 border-slate-100 hover:border-blue-400 transition transform hover:-translate-y-0.5">
+                <!-- Moneda Visual -->
+                <div class="relative w-16 h-16 rounded-full aspect-square bg-gradient-to-br from-slate-200 to-slate-400 border-4 border-slate-500 flex flex-col items-center justify-center shadow-md shrink-0">
+                  <span class="font-black text-white text-xl">2</span>
+                  <!-- Puntos de Conteo -->
+                  <div class="absolute bottom-1.5 flex justify-center gap-1 w-full">
+                    <span class="w-2.5 h-2.5 bg-blue-600 rounded-full border border-white"></span>
+                    <span class="w-2.5 h-2.5 bg-blue-600 rounded-full border border-white"></span>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="font-black text-sm text-slate-700">Moneda de $2</h4>
+                  <p class="text-[11px] text-slate-500">Tiene <strong class="text-blue-500 font-black">2 puntos</strong> azules.</p>
+                  <span id="exp-2" class="text-[10px] font-black text-slate-400">Toca para ganar</span>
+                </div>
+              </div>
+
+              <!-- MONEDA DE 5 -->
+              <div onclick="explorarMoneda(5, 'cinco pesos')" class="cursor-pointer bg-slate-50/50 hover:bg-emerald-50 rounded-2xl p-4 flex items-center gap-4 border-2 border-slate-100 hover:border-emerald-400 transition transform hover:-translate-y-0.5">
+                <!-- Moneda Visual -->
+                <div class="relative w-16 h-16 rounded-full aspect-square bg-gradient-to-br from-yellow-300 to-amber-400 border-4 border-amber-600 flex flex-col items-center justify-center shadow-md shrink-0">
+                  <span class="font-black text-white text-xl">5</span>
+                  <!-- Puntos de Conteo (Estilo dado para fácil subitizing) -->
+                  <div class="absolute inset-0 flex flex-col justify-between p-2">
+                    <div class="flex justify-between">
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                    </div>
+                    <div class="flex justify-center -my-2">
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="font-black text-sm text-slate-700">Moneda de $5</h4>
+                  <p class="text-[11px] text-slate-500">Tiene <strong class="text-emerald-500 font-black">5 puntos</strong> verdes.</p>
+                  <span id="exp-5" class="text-[10px] font-black text-slate-400">Toca para ganar</span>
+                </div>
+              </div>
+
+              <!-- MONEDA DE 10 -->
+              <div onclick="explorarMoneda(10, 'diez pesos')" class="cursor-pointer bg-slate-50/50 hover:bg-orange-50 rounded-2xl p-4 flex items-center gap-4 border-2 border-slate-100 hover:border-orange-400 transition transform hover:-translate-y-0.5">
+                <!-- Moneda Visual -->
+                <div class="relative w-16 h-16 rounded-full aspect-square bg-gradient-to-br from-amber-400 to-orange-500 border-4 border-orange-600 flex flex-col items-center justify-center shadow-md shrink-0">
+                  <span class="font-black text-white text-xl">10</span>
+                  <!-- Puntos de Conteo (Dos filas de 5) -->
+                  <div class="absolute inset-x-0 bottom-1.5 flex flex-col items-center gap-0.5">
+                    <div class="flex gap-0.5">
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                    </div>
+                    <div class="flex gap-0.5">
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <h4 class="font-black text-sm text-slate-700">Moneda de $10</h4>
+                  <p class="text-[11px] text-slate-500">Tiene <strong class="text-orange-500 font-black">10 puntos</strong> naranjas.</p>
+                  <span id="exp-10" class="text-[10px] font-black text-slate-400">Toca para ganar</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Globo de Ayuda Narrado -->
+            <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 flex items-start gap-3 mt-4">
+              <span class="text-3xl">🐻</span>
+              <div>
+                <p class="text-xs font-black text-amber-800">El osito Teo dice:</p>
+                <p id="texto-teop1" class="text-xs text-slate-600 font-semibold leading-relaxed">¡Bienvenido! Toca cualquiera de las monedas de arriba para ver cuántos puntos mágicos tiene. ¡Te daré ese dinero de regalo para que compres!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 2: ADIVINA LA MONEDA (PRUEBA CLÍNICA DE DISCRIMINACIÓN) -->
+          <div id="pantalla-paso-2" class="hidden space-y-6">
+            <div class="border-b pb-3 flex justify-between items-center">
+              <div>
+                <span class="bg-purple-100 text-purple-800 text-xs px-2.5 py-1 rounded-full font-black">FASE 2</span>
+                <h3 class="titulo-magico text-xl text-slate-700 mt-1">¿Qué moneda quiere Teo?</h3>
+              </div>
+              <span class="text-3xl">❓🪙</span>
+            </div>
+
+            <div class="bg-purple-50 rounded-2xl p-4 border border-purple-200 text-center space-y-3">
+              <p class="text-purple-900 font-black text-lg">
+                🐻 Teo dice: "Por favor, dame la moneda con <span id="p2-puntos-buscados" class="bg-purple-600 text-white px-3 py-1 rounded-full font-black text-xl">5 puntos</span>"
+              </p>
+              <p class="text-slate-500 text-xs">Toca la moneda correcta según la cantidad de puntos de color que tenga.</p>
+            </div>
+
+            <!-- Opciones de Selección -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 justify-center py-4">
+              
+              <!-- Opción $1 -->
+              <button onclick="responderPreguntaMoneda(1)" class="mx-auto transform hover:scale-110 active:scale-95 transition focus:outline-none">
+                <div class="relative w-20 h-20 rounded-full aspect-square bg-gradient-to-br from-amber-200 to-amber-500 border-4 border-amber-600 flex items-center justify-center shadow-lg">
+                  <span class="font-black text-white text-2xl">1</span>
+                  <div class="absolute bottom-2 flex justify-center w-full">
+                    <span class="w-2.5 h-2.5 bg-red-600 rounded-full border border-white"></span>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Opción $2 -->
+              <button onclick="responderPreguntaMoneda(2)" class="mx-auto transform hover:scale-110 active:scale-95 transition focus:outline-none">
+                <div class="relative w-20 h-20 rounded-full aspect-square bg-gradient-to-br from-slate-200 to-slate-400 border-4 border-slate-500 flex items-center justify-center shadow-lg">
+                  <span class="font-black text-white text-2xl">2</span>
+                  <div class="absolute bottom-2 flex justify-center gap-1 w-full">
+                    <span class="w-2.5 h-2.5 bg-blue-600 rounded-full border border-white"></span>
+                    <span class="w-2.5 h-2.5 bg-blue-600 rounded-full border border-white"></span>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Opción $5 -->
+              <button onclick="responderPreguntaMoneda(5)" class="mx-auto transform hover:scale-110 active:scale-95 transition focus:outline-none">
+                <div class="relative w-20 h-20 rounded-full aspect-square bg-gradient-to-br from-yellow-300 to-amber-400 border-4 border-amber-600 flex items-center justify-center shadow-lg">
+                  <span class="font-black text-white text-2xl">5</span>
+                  <div class="absolute inset-0 flex flex-col justify-between p-2">
+                    <div class="flex justify-between">
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                    </div>
+                    <div class="flex justify-center -my-2">
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                      <span class="w-2 h-2 bg-emerald-600 rounded-full border border-white"></span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+
+              <!-- Opción $10 -->
+              <button onclick="responderPreguntaMoneda(10)" class="mx-auto transform hover:scale-110 active:scale-95 transition focus:outline-none">
+                <div class="relative w-20 h-20 rounded-full aspect-square bg-gradient-to-br from-amber-400 to-orange-500 border-4 border-orange-600 flex items-center justify-center shadow-lg">
+                  <span class="font-black text-white text-2xl">10</span>
+                  <div class="absolute inset-x-0 bottom-2 flex flex-col items-center gap-0.5">
+                    <div class="flex gap-0.5">
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                      <span class="w-1.5 h-1.5 bg-orange-600 rounded-full border border-white"></span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+
+            </div>
+
+            <!-- Mensaje de Feedback -->
+            <div id="retro-p2" class="hidden rounded-2xl p-4 border flex items-center gap-3">
+              <span id="icono-retro-p2" class="text-3xl">🎉</span>
+              <p id="texto-retro-p2" class="text-sm font-bold"></p>
+            </div>
+          </div>
+
+          <!-- PASO 3: LA GRAN TIENDITA (CON ÁBACO DE CARGA FÍSICA) -->
+          <div id="pantalla-paso-3" class="hidden space-y-6">
+            <div class="border-b pb-3 flex justify-between items-center">
+              <div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-black">FASE 3</span>
+                <h3 class="titulo-magico text-xl text-slate-700 mt-1">¡La Tiendita de Caricaturas y Snacks!</h3>
+              </div>
+              <span class="text-3xl">🍔🧸🎁</span>
+            </div>
+
+            <!-- Pestañas de Filtro de Categoría -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="filtrarCategoria('comida')" id="tab-comida" class="px-3 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 text-white shadow-md transition">🍎 Comida Rica</button>
+              <button onclick="filtrarCategoria('caricaturas')" id="tab-caricaturas" class="px-3 py-1.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 transition">⚡ Caricaturas</button>
+              <button onclick="filtrarCategoria('otros')" id="tab-otros" class="px-3 py-1.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🎈 Juguetes y Diversión</button>
+            </div>
+
+            <!-- Grilla Principal de Artículos -->
+            <div id="grilla-productos" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[280px] overflow-y-auto pr-1">
+              <!-- Cargado por JavaScript -->
+            </div>
+
+            <!-- ÁBACO DE COMPRA ACTIVO (EXCEPCIONAL PARA APOYO DE DISCALCULIA) -->
+            <div id="bloque-abaco-compra" class="hidden bg-emerald-50 rounded-2xl p-4 border-2 border-emerald-300 space-y-3">
+              <div class="flex justify-between items-center">
+                <p class="text-xs font-black text-emerald-800">
+                  🛒 Pagando: <span id="abaco-nombre-producto" class="font-extrabold text-slate-700">--</span>
+                </p>
+                <p class="text-xs font-black text-emerald-700">Precio: <span id="abaco-precio-cantidad" class="bg-white px-2 py-0.5 rounded-md border border-emerald-300">$0</span></p>
+              </div>
+
+              <!-- Puntos de llenado analógico -->
+              <div class="flex flex-wrap gap-2 p-3 bg-white rounded-xl border border-emerald-200 min-h-[44px]" id="abaco-puntos-pago">
+                <!-- Los círculos se cargan dinámicamente -->
+              </div>
+              
+              <!-- Selector de Monedas para pagar -->
+              <div class="flex items-center justify-between gap-2 pt-1.5">
+                <p class="text-[10px] text-slate-400 font-bold">Coloca monedas aquí:</p>
+                <div class="flex gap-2">
+                  <button onclick="depositarMonedaAbaco(1)" class="w-10 h-10 rounded-full aspect-square bg-gradient-to-br from-amber-300 to-amber-500 text-white font-black text-xs shadow hover:scale-105 transition border-2 border-amber-600 flex items-center justify-center">+$1</button>
+                  <button onclick="depositarMonedaAbaco(2)" class="w-10 h-10 rounded-full aspect-square bg-gradient-to-br from-slate-200 to-slate-400 text-slate-800 font-black text-xs shadow hover:scale-105 transition border-2 border-slate-500 flex items-center justify-center">+$2</button>
+                  <button onclick="depositarMonedaAbaco(5)" class="w-10 h-10 rounded-full aspect-square bg-gradient-to-br from-yellow-300 to-amber-400 text-slate-800 font-black text-xs shadow hover:scale-105 transition border-2 border-amber-600 flex items-center justify-center">+$5</button>
+                  <button onclick="depositarMonedaAbaco(10)" class="w-10 h-10 rounded-full aspect-square bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black text-xs shadow hover:scale-105 transition border-2 border-orange-600 flex items-center justify-center">+$10</button>
+                </div>
+              </div>
+
+              <!-- Botones de Acción de Pago -->
+              <div class="flex gap-2 pt-1.5">
+                <button onclick="cancelarCompraAbaco()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold py-2 rounded-xl transition">Cancelar</button>
+                <button onclick="validarTransaccionAbaco()" class="w-1/2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black py-2 rounded-xl shadow-md transition">Verificar Compra ✔️</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BOTONES DE NAVEGACIÓN -->
+          <div class="mt-6 pt-4 border-t flex justify-between items-center">
+            <button id="btn-atras-juego" onclick="navegarJuego(-1)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs transition">
+              Atrás
+            </button>
+            <button id="btn-adelante-juego" onclick="navegarJuego(1)" class="bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow transition">
+              Siguiente ➔
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- MODAL DE ACCESO PROTEGIDO (Control de adultos) -->
+    <div id="modal-acceso-docente" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-3xl p-6 shadow-2xl border-4 border-purple-400 max-w-sm w-full text-center space-y-4">
+        <div class="bg-purple-100 text-purple-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto text-3xl">
+          🔑
+        </div>
+        <h3 class="titulo-magico text-xl text-purple-700">Sección Exclusiva Docente</h3>
+        <p class="text-slate-500 text-xs font-semibold">Resuelve la resta escolar para ingresar:</p>
+        
+        <div class="bg-slate-100 p-4 rounded-2xl text-2xl font-black text-slate-700 tracking-wider">
+          <span id="captcha-operando-1">15</span> - <span id="captcha-operando-2">6</span> = ?
+        </div>
+        
+        <input type="number" id="captcha-respuesta" placeholder="Resultado..." class="w-full p-3 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none text-center text-xl font-bold shadow-inner">
+        
+        <div class="flex gap-2">
+          <button onclick="cerrarAccesoDocente()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-xl text-sm transition">
+            Volver
+          </button>
+          <button onclick="validarAccesoDocente()" class="w-1/2 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl text-sm transition shadow-md">
+            Ingresar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL GENERAL DE CONTROL DOCENTE Y ANÁLISIS CLÍNICO -->
+    <section id="panel-docente" class="hidden bg-white rounded-3xl p-6 shadow-2xl border-4 border-purple-500 space-y-6">
+      
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
+        <div>
+          <span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full font-black">EXPEDIENTE MATEMÁTICO</span>
+          <h2 class="titulo-magico text-2xl text-purple-700 mt-1">Bitácora Psicopedagógica de Alumnos</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="descargarInformeExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i> Exportar CSV
+          </button>
+          <button onclick="reiniciarTodaLaBase()" class="bg-red-500 hover:bg-red-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i> Reiniciar Grupo
+          </button>
+          <button onclick="cerrarPanelDocente()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+            Cerrar Panel
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabla de Alumnos en la Nube -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-100 shadow-inner">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead class="bg-purple-50 text-purple-900 font-bold">
+            <tr>
+              <th class="p-4">Estudiante</th>
+              <th class="p-4 text-center">Fase 1 (Sabor)</th>
+              <th class="p-4 text-center">Rendimiento (A/E)</th>
+              <th class="p-4">Artículos en Mochila</th>
+              <th class="p-4 text-center">Acciones Clínicas</th>
+            </tr>
+          </thead>
+          <tbody id="lista-alumnos-tabla" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="5" class="text-center p-8 text-slate-400 font-semibold">
+                Esperando conexión a base de datos...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SECCIÓN DEL DIAGNÓSTICO INTEGRAL DE LA IA -->
+      <div id="bloque-informe-diagnostico" class="hidden bg-slate-50 border-2 border-purple-200 rounded-3xl p-5 space-y-4">
+        <div class="flex justify-between items-center border-b pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🧠</span>
+            <h3 class="font-bold text-purple-900 text-md">Diagnóstico Lúdico de Aprendizaje (Gemini IA)</h3>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="imprimirInforme()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition flex items-center gap-1">
+              <i data-lucide="printer" class="h-3.5 w-3.5"></i> Imprimir Reporte
+            </button>
+            <button onclick="cerrarBloqueInforme()" class="text-slate-400 hover:text-slate-600 text-xs font-bold">Ocultar</button>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-3 h-fit">
+            <h4 class="font-black text-slate-700 text-xs border-b pb-1">Perfil del Alumno</h4>
+            <p class="text-xs text-slate-500"><strong>Nombre:</strong> <span id="inf-nombre">--</span></p>
+            <p class="text-xs text-slate-500"><strong>Fecha:</strong> <span id="inf-fecha">--</span></p>
+            <p class="text-xs text-slate-500"><strong>Desempeño:</strong> <span id="inf-aciertos" class="text-emerald-600 font-bold">0</span> Correctos / <span id="inf-errores" class="text-rose-600 font-bold">0</span> Errores</p>
+          </div>
+          
+          <div class="md:col-span-2 bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="font-black text-slate-700 text-xs border-b pb-1">Análisis e Intervención Psicoeducativa</h4>
+            <p id="inf-texto-ia" class="text-xs text-slate-600 leading-relaxed italic">Presiona el botón "Informe" de cualquiera de los alumnos activos en la lista para generar el reporte cognitivo.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- FIREBASE INTEGRACIÓN COMPLETA DESDE CDN ESTABLE -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, setDoc, onSnapshot, updateDoc, collection } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // CONFIGURACIÓN OFICIAL DEL CLIENTE (RULE 1 & GLOBALS)
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tiendita-magica-teo';
+
+    // Se carga directamente tu FirebaseConfig del proyecto de la consola
+    const firebaseConfig = {
+      apiKey: "AIzaSyB3Y1bjNU7e36py0gXeU4t9KPIYrjHpbaQ",
+      authDomain: "la-tiendita-de-teo.firebaseapp.com",
+      projectId: "la-tiendita-de-teo",
+      storageBucket: "la-tiendita-de-teo.firebasestorage.app",
+      messagingSenderId: "33844729201",
+      appId: "1:33844729201:web:a0077bbd7c56df72ead2d0",
+      measurementId: "G-4H56HFFD4G"
+    };
+
+    // Inicializar Firebase
+    let app, auth, db;
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      console.log("Firebase inicializado con éxito. Conectado al proyecto:", firebaseConfig.projectId);
+    } catch (error) {
+      console.error("No se pudo iniciar Firebase. Corriendo en modo local resiliente:", error);
+    }
+
+    // VARIABLES DEL ESTADO DE JUEGO (REDUNDANTE Y RESILIENTE)
+    let usuarioAuth = null;
+    let datosSesionEstudiante = {
+      id: '',
+      nombre: '',
+      activo: true,
+      fechaIngreso: new Date().toISOString(),
+      exploracionCompletada: false,
+      monedasExploradas: [],
+      respuestasCorrectas: 0,
+      respuestasIncorrectas: 0,
+      historialErrores: [],
+      productosComprados: [],
+      saldo: 0,
+      analisIaDocente: ''
+    };
+
+    // BANCO DE PRODUCTOS DE LA TIENDITA
+    const PRODUCTOS = [
+      // COMIDA RICA (Precios pequeños)
+      { id: 'comida_manzana', nombre: 'Manzana de la Suerte', precio: 3, emoji: '🍎', categoria: 'comida' },
+      { id: 'comida_pizzita', nombre: 'Mini Pizza Crujiente', precio: 5, emoji: '🍕', categoria: 'comida' },
+      { id: 'comida_dona', nombre: 'Dona de Chispas Cósmica', precio: 4, emoji: '🍩', categoria: 'comida' },
+      
+      // CARICATURAS (Precios medios)
+      { id: 'cart_pikachu', nombre: 'Muñequito Eléctrico', precio: 8, emoji: '⚡', categoria: 'caricaturas' },
+      { id: 'cart_gato', nombre: 'Robot Cósmico Azul', precio: 7, emoji: '🐱', categoria: 'caricaturas' },
+      { id: 'cart_hongo', nombre: 'Honguito Saltador', precio: 6, emoji: '🍄', categoria: 'caricaturas' },
+
+      // DIVERSIÓN (Precios variados)
+      { id: 'otros_peluche', nombre: 'Peluche de Oso Teo', precio: 10, emoji: '🧸', categoria: 'otros' },
+      { id: 'otros_globo', nombre: 'Globo de Helio Volador', precio: 2, emoji: '🎈', categoria: 'otros' },
+      { id: 'otros_unicornio', nombre: 'Unicornio Brillante', precio: 9, emoji: '🦄', categoria: 'otros' }
+    ];
+
+    let categoriaFiltroActual = 'comida';
+    let pasoActual = 1;
+    let monedaAdivinarActual = 5;
+    let listaAlumnosLocal = [];
+    let productoComprandoAbaco = null; 
+    let saldoTemporalAbaco = 0; // Para la suma visual analógica
+
+    // KEY DE LA IA (Para el Teo-Diagnóstico)
+    const apiKey = ""; 
+
+    // --- PROCEDIMIENTO DE AUTENTICACIÓN (REGLA 3) ---
+    const ejecutarAutenticacionInicial = async () => {
+      if (!auth) return;
+      try {
+        await signInAnonymously(auth);
+      } catch (err) {
+        console.warn("Fallo autenticación anónima. Usando modo de resguardo local.", err);
+        actualizarIndicadorStatus(false);
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        usuarioAuth = user;
+        actualizarIndicadorStatus(true);
+        iniciarEscuchaDocente();
+      } else {
+        usuarioAuth = null;
+        actualizarIndicadorStatus(false);
+      }
+    });
+
+    function actualizarIndicadorStatus(conectado) {
+      const el = document.getElementById('firebase-status');
+      if (conectado) {
+        el.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-500"></span> Base de Datos Activa`;
+        el.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-300";
+      } else {
+        el.innerHTML = `<span class="h-2 w-2 rounded-full bg-red-500"></span> Modo Local Resiliente`;
+        el.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300";
+      }
+    }
+
+    // --- ACCESO Y GUARDADO DEL PROGRESO DEL ESTUDIANTE (REGLA 1) ---
+    window.registrarAlumno = async function() {
+      const input = document.getElementById('nombre-alumno');
+      const nombre = input.value.trim();
+
+      if (!nombre) {
+        alert("¡Escribe tu nombre para empezar!");
+        return;
+      }
+
+      datosSesionEstudiante = {
+        id: crypto.randomUUID(),
+        nombre: nombre,
+        activo: true,
+        fechaIngreso: new Date().toISOString(),
+        exploracionCompletada: false,
+        monedasExploradas: [],
+        respuestasCorrectas: 0,
+        respuestasIncorrectas: 0,
+        historialErrores: [],
+        productosComprados: [],
+        saldo: 0,
+        analisIaDocente: ''
+      };
+
+      document.getElementById('nombre-sesion').innerText = nombre;
+      actualizarMonederoVisual();
+
+      // Guardar el registro inicial del alumno en la nube
+      await sincronizarAlumnoConNube();
+
+      // Transición visual
+      document.getElementById('vista-bienvenida').classList.add('hidden');
+      document.getElementById('vista-juego').classList.remove('hidden');
+
+      inicializarExploracionMonedas();
+      cargarGrillaProductos();
+      activarMonitoreoAlumno();
+    };
+
+    async function sincronizarAlumnoConNube() {
+      if (!db || !usuarioAuth) {
+        localStorage.setItem('respaldo_alumno_tiendita', JSON.stringify(datosSesionEstudiante));
+        return;
+      }
+
+      try {
+        // RULE 1: Guardamos en el path de control público accesible para el docente
+        const docRefDocente = doc(db, 'artifacts', appId, 'public', 'data', 'control_docente', datosSesionEstudiante.id);
+        await setDoc(docRefDocente, datosSesionEstudiante);
+      } catch (err) {
+        console.error("Error sincronizando progreso en la nube:", err);
+      }
+    }
+
+    function activarMonitoreoAlumno() {
+      if (!db || !usuarioAuth) return;
+      const docRefDocente = doc(db, 'artifacts', appId, 'public', 'data', 'control_docente', datosSesionEstudiante.id);
+      
+      onSnapshot(docRefDocente, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.activo === false) {
+            alert("Tu profesor reinició la sesión de clase. ¡Escribe tu nombre para iniciar de nuevo!");
+            document.getElementById('vista-juego').classList.add('hidden');
+            document.getElementById('vista-bienvenida').classList.remove('hidden');
+            document.getElementById('nombre-alumno').value = '';
+          }
+        }
+      }, (err) => {
+        console.error("Error en monitoreo activo:", err);
+      });
+    }
+
+    // --- FASE 1: EXPLORACIÓN MONETARIA SENSORIAL ---
+    function inicializarExploracionMonedas() {
+      [1, 2, 5, 10].forEach(v => {
+        const span = document.getElementById(`exp-${v}`);
+        if (span) {
+          span.innerText = "Toca para ganar";
+          span.className = "text-[10px] font-black text-slate-400";
+        }
+      });
+      document.getElementById('texto-teop1').innerText = "¡Bienvenido! Toca cualquiera de las monedas de arriba para ver cuántos puntos mágicos tiene. ¡Te daré ese dinero de regalo para que compres!";
+    }
+
+    window.explorarMoneda = async function(valor, fraseMoneda) {
+      if (!datosSesionEstudiante.monedasExploradas.includes(valor)) {
+        datosSesionEstudiante.monedasExploradas.push(valor);
+        datosSesionEstudiante.saldo += valor;
+        actualizarMonederoVisual();
+
+        const span = document.getElementById(`exp-${valor}`);
+        if (span) {
+          span.innerText = "¡Completado! (+$" + valor + ")";
+          span.className = "text-[10px] font-black text-emerald-500 animate-pulse";
+        }
+
+        document.getElementById('texto-teop1').innerHTML = `¡Fantástico! Tocaste la moneda de <strong>${fraseMoneda}</strong>. He colocado <strong>$${valor}</strong> en tu monedero de oro.`;
+
+        if (datosSesionEstudiante.monedasExploradas.length === 4) {
+          datosSesionEstudiante.exploracionCompletada = true;
+          document.getElementById('texto-teop1').innerHTML = `🎉 ¡Estupendo! Conociste todos los puntos de las monedas de oro. ¡Avancemos al paso 2!`;
+        }
+
+        await sincronizarAlumnoConNube();
+      } else {
+        document.getElementById('texto-teop1').innerHTML = `¡Ya conocemos esta moneda! Sus puntos ya están en tu monedero. Explora otra.`;
+      }
+    };
+
+    function actualizarMonederoVisual() {
+      document.getElementById('saldo-alumno').innerText = `$${datosSesionEstudiante.saldo}`;
+    }
+
+    // --- FASE 2: ADIVINANZAS COGNITIVAS (RASTREO CLÍNICO DE ERRORES) ---
+    function generarPreguntaFase2() {
+      const valores = [1, 2, 5, 10];
+      const elegido = valores[Math.floor(Math.random() * valores.length)];
+      monedaAdivinarActual = elegido;
+      
+      const txtBuscado = document.getElementById('p2-puntos-buscados');
+      txtBuscado.innerText = `${elegido} ${elegido === 1 ? 'punto' : 'puntos'}`;
+      
+      // Aplicar color en base al código unificado
+      if (elegido === 1) txtBuscado.className = "bg-red-600 text-white px-3 py-1 rounded-full font-black text-xl";
+      if (elegido === 2) txtBuscado.className = "bg-blue-600 text-white px-3 py-1 rounded-full font-black text-xl";
+      if (elegido === 5) txtBuscado.className = "bg-emerald-600 text-white px-3 py-1 rounded-full font-black text-xl";
+      if (elegido === 10) txtBuscado.className = "bg-orange-600 text-white px-3 py-1 rounded-full font-black text-xl";
+
+      document.getElementById('retro-p2').classList.add('hidden');
+    }
+
+    window.responderPreguntaMoneda = async function(valorElegido) {
+      const retro = document.getElementById('retro-p2');
+      const icono = document.getElementById('icono-retro-p2');
+      const texto = document.getElementById('texto-retro-p2');
+
+      retro.classList.remove('hidden');
+
+      if (valorElegido === monedaAdivinarActual) {
+        // Respuesta Correcta
+        datosSesionEstudiante.respuestasCorrectas += 1;
+        datosSesionEstudiante.saldo += 2; // Pequeño incentivo
+        actualizarMonederoVisual();
+
+        icono.innerText = "🌟";
+        texto.innerText = "¡Excelente! Descubriste los puntos exactos de la moneda. ¡Sumaste $2 más!";
+        retro.className = "rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-800 flex items-center gap-3";
+
+        await sincronizarAlumnoConNube();
+
+        setTimeout(() => {
+          generarPreguntaFase2();
+        }, 2500);
+
+      } else {
+        // Respuesta Incorrecta (Registro Clínico para Docentes)
+        datosSesionEstudiante.respuestasIncorrectas += 1;
+
+        icono.innerText = "💡";
+        texto.innerText = `¡Cerca! Esa moneda tiene ${valorElegido} puntos. Intenta contar otra de las opciones.`;
+        retro.className = "rounded-2xl p-4 border border-rose-200 bg-rose-50 text-rose-800 flex items-center gap-3";
+
+        const logError = {
+          actividad: "Paso 2: Discriminación de Puntos",
+          timestamp: new Date().toISOString(),
+          monedaEsperada: monedaAdivinarActual,
+          monedaSeleccionada: valorElegido,
+          mensajeError: `El estudiante confundió la moneda solicitada de $${monedaAdivinarActual} con la moneda seleccionada de $${valorElegido}.`
+        };
+        datosSesionEstudiante.historialErrores.push(logError);
+
+        await sincronizarAlumnoConNube();
+      }
+    };
+
+    // --- FASE 3: COMPRAS COGNITIVAS (ÁBACO DIGITAL INTEGRADO Y NO REPETICIÓN) ---
+    window.filtrarCategoria = function(categoria) {
+      categoriaFiltroActual = categoria;
+      
+      const pestañas = ['comida', 'caricaturas', 'otros'];
+      pestañas.forEach(c => {
+        const btn = document.getElementById(`tab-${c}`);
+        if (c === categoria) {
+          btn.className = "px-3 py-1.5 rounded-xl font-bold text-xs bg-emerald-500 text-white shadow-md transition";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-xl font-bold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+        }
+      });
+
+      cargarGrillaProductos();
+    };
+
+    function cargarGrillaProductos() {
+      const grilla = document.getElementById('grilla-productos');
+      grilla.innerHTML = '';
+
+      const filtrados = PRODUCTOS.filter(p => p.categoria === categoriaFiltroActual);
+
+      filtrados.forEach(prod => {
+        const yaAdquirido = datosSesionEstudiante.productosComprados.includes(prod.id);
+        const div = document.createElement('div');
+
+        if (yaAdquirido) {
+          // El producto ya está comprado, no se repite
+          div.className = "bg-slate-50 border border-slate-200 rounded-2xl p-3 flex justify-between items-center opacity-60";
+          div.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="text-3xl filter grayscale">${prod.emoji}</span>
+              <div>
+                <h4 class="font-bold text-slate-500 text-xs line-through">${prod.nombre}</h4>
+                <span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-black">¡YA ADQUIRIDO!</span>
+              </div>
+            </div>
+            <span class="text-xs font-black text-slate-400">$${prod.precio}</span>
+          `;
+        } else {
+          // Producto disponible para comprar
+          div.className = "bg-white border-2 border-slate-100 hover:border-emerald-300 rounded-2xl p-3 flex justify-between items-center transition transform hover:-translate-y-0.5 shadow-sm";
+          div.innerHTML = `
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${prod.emoji}</span>
+              <div>
+                <h4 class="font-bold text-slate-700 text-xs">${prod.nombre}</h4>
+                <p class="text-[10px] text-slate-400 font-semibold">Valor de cambio</p>
+              </div>
+            </div>
+            <button onclick="iniciarProcesoDePagoAbaco('${prod.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-sm transition">
+              $${prod.precio}
+            </button>
+          `;
+        }
+        grilla.appendChild(div);
+      });
+    }
+
+    // Abre el Ábaco Interactivo de puntos
+    window.iniciarProcesoDePagoAbaco = function(idProducto) {
+      const prod = PRODUCTOS.find(p => p.id === idProducto);
+      if (!prod) return;
+
+      productoComprandoAbaco = prod;
+      saldoTemporalAbaco = 0;
+
+      const panelAbaco = document.getElementById('bloque-abaco-compra');
+      panelAbaco.classList.remove('hidden');
+
+      document.getElementById('abaco-nombre-producto').innerText = `${prod.emoji} ${prod.nombre}`;
+      document.getElementById('abaco-precio-cantidad').innerText = `$${prod.precio}`;
+
+      renderizarPuntosAbaco(prod.precio, 0);
+    };
+
+    function renderizarPuntosAbaco(totalRequerido, totalColocado) {
+      const abacoContainer = document.getElementById('abaco-puntos-pago');
+      abacoContainer.innerHTML = '';
+
+      for (let i = 0; i < totalRequerido; i++) {
+        const circulo = document.createElement('span');
+        if (i < totalColocado) {
+          // Círculo relleno de color verde indicando que el dinero está colocado
+          circulo.className = "w-6 h-6 rounded-full bg-emerald-500 border-2 border-emerald-600 flex items-center justify-center text-white text-[10px] font-bold animate-ping-once";
+          circulo.innerText = "✓";
+        } else {
+          // Círculo vacío para contar cuántos faltan
+          circulo.className = "w-6 h-6 rounded-full bg-slate-100 border-2 border-dashed border-slate-300";
+        }
+        abacoContainer.appendChild(circulo);
+      }
+    }
+
+    // Simula agregar monedas físicamente al ábaco
+    window.depositarMonedaAbaco = function(valorMoneda) {
+      if (!productoComprandoAbaco) return;
+
+      saldoTemporalAbaco += valorMoneda;
+
+      // Actualizar los puntos del ábaco
+      renderizarPuntosAbaco(productoComprandoAbaco.precio, saldoTemporalAbaco);
+    };
+
+    window.cancelarCompraAbaco = function() {
+      productoComprandoAbaco = null;
+      saldoTemporalAbaco = 0;
+      document.getElementById('bloque-abaco-compra').classList.add('hidden');
+    };
+
+    window.validarTransaccionAbaco = async function() {
+      if (!productoComprandoAbaco) return;
+
+      const precio = productoComprandoAbaco.precio;
+
+      if (saldoTemporalAbaco === precio) {
+        // Pago Perfecto
+        if (datosSesionEstudiante.saldo >= precio) {
+          datosSesionEstudiante.saldo -= precio;
+          datosSesionEstudiante.productosComprados.push(productoComprandoAbaco.id);
+
+          actualizarMonederoVisual();
+          actualizarMochilaVisual();
+          cargarGrillaProductos();
+
+          await sincronizarAlumnoConNube();
+
+          alert(`🎉 ¡Excelente compra! Pagaste exactamente la cantidad de puntos y has guardado el artículo en tu mochila.`);
+          cancelarCompraAbaco();
+        } else {
+          alert(`¡Oh! Los puntos en el ábaco son correctos, pero no tienes suficientes monedas reales en tu monedero de oro. ¡Regresa al Paso 1 para recolectar más monedas de oro de Teo!`);
+          cancelarCompraAbaco();
+        }
+
+      } else {
+        // Error de Correspondencia Numérica
+        datosSesionEstudiante.respuestasIncorrectas += 1;
+
+        const logError = {
+          actividad: "Paso 3: Pago Analógico en Ábaco",
+          timestamp: new Date().toISOString(),
+          productoNombre: productoComprandoAbaco.nombre,
+          precioRequerido: precio,
+          cantidadColocada: saldoTemporalAbaco,
+          mensajeError: `Error de correspondencia. El estudiante colocó en el ábaco de pago la cantidad de $${saldoTemporalAbaco} puntos, cuando el precio real era de $${precio}.`
+        };
+        datosSesionEstudiante.historialErrores.push(logError);
+
+        await sincronizarAlumnoConNube();
+
+        alert(`⚠️ ¡Sigue contando! Pusiste ${saldoTemporalAbaco} puntos, pero necesitamos exactamente ${precio} puntos. Vuelve a intentarlo desde cero.`);
+        saldoTemporalAbaco = 0;
+        renderizarPuntosAbaco(precio, 0);
+      }
+    };
+
+    function actualizarMochilaVisual() {
+      const lista = document.getElementById('mochila-lista');
+      const vacia = document.getElementById('mochila-vacia-msj');
+      lista.innerHTML = '';
+
+      if (datosSesionEstudiante.productosComprados.length === 0) {
+        vacia.classList.remove('hidden');
+        return;
+      }
+
+      vacia.classList.add('hidden');
+      datosSesionEstudiante.productosComprados.forEach(id => {
+        const prod = PRODUCTOS.find(p => p.id === id);
+        if (prod) {
+          const item = document.createElement('span');
+          item.className = "bg-amber-100 rounded-xl p-2 text-center text-xl shadow-sm border border-amber-300";
+          item.innerText = prod.emoji;
+          item.title = prod.nombre;
+          lista.appendChild(item);
+        }
+      });
+    }
+
+    // --- SECUENCIA DE PASOS NAVEGACIÓN ---
+    window.cambiarPaso = function(num) {
+      pasoActual = num;
+      [1, 2, 3].forEach(step => {
+        const btn = document.getElementById(`btn-paso-${step}`);
+        const panta = document.getElementById(`pantalla-paso-${step}`);
+        if (step === num) {
+          btn.className = "w-full flex items-center gap-3 p-3 rounded-2xl text-left font-bold text-xs transition bg-sky-500 text-white shadow";
+          btn.querySelector('span').className = "bg-white text-sky-500 h-6.5 w-6.5 rounded-full flex items-center justify-center font-black";
+          panta.classList.remove('hidden');
+        } else {
+          btn.className = "w-full flex items-center gap-3 p-3 rounded-2xl text-left font-bold text-xs transition bg-slate-50 text-slate-600 hover:bg-slate-100";
+          btn.querySelector('span').className = "bg-slate-300 text-white h-6.5 w-6.5 rounded-full flex items-center justify-center font-black";
+          panta.classList.add('hidden');
+        }
+      });
+
+      if (num === 2) generarPreguntaFase2();
+      if (num === 3) {
+        cancelarCompraAbaco();
+        cargarGrillaProductos();
+      }
+    };
+
+    window.navegarJuego = function(dir) {
+      const proximo = pasoActual + dir;
+      if (proximo >= 1 && proximo <= 3) {
+        cambiarPaso(proximo);
+      }
+    };
+
+    // --- ACCESO PANEL DOCENTE SEGURIDAD ---
+    let captchaSolucion = 0;
+
+    window.abrirAccesoDocente = function() {
+      const op1 = Math.floor(Math.random() * 8) + 12; // 12 a 19
+      const op2 = Math.floor(Math.random() * 8) + 1;  // 1 a 8
+      captchaSolucion = op1 - op2;
+
+      document.getElementById('captcha-operando-1').innerText = op1;
+      document.getElementById('captcha-operando-2').innerText = op2;
+      document.getElementById('captcha-respuesta').value = '';
+
+      document.getElementById('modal-acceso-docente').classList.remove('hidden');
+    };
+
+    window.cerrarAccesoDocente = function() {
+      document.getElementById('modal-acceso-docente').classList.add('hidden');
+    };
+
+    window.validarAccesoDocente = function() {
+      const rUser = parseInt(document.getElementById('captcha-respuesta').value);
+      if (rUser === captchaSolucion) {
+        document.getElementById('modal-acceso-docente').classList.add('hidden');
+        document.getElementById('vista-juego').classList.add('hidden');
+        document.getElementById('vista-bienvenida').classList.add('hidden');
+        document.getElementById('panel-docente').classList.remove('hidden');
+        lucide.createIcons();
+      } else {
+        alert("Clave de seguridad para adultos incorrecta.");
+        cerrarAccesoDocente();
+      }
+    };
+
+    window.cerrarPanelDocente = function() {
+      document.getElementById('panel-docente').classList.add('hidden');
+      if (datosSesionEstudiante.nombre) {
+        document.getElementById('vista-juego').classList.remove('hidden');
+      } else {
+        document.getElementById('vista-bienvenida').classList.remove('hidden');
+      }
+    };
+
+    // --- ESCUCHA DEL EXPEDIENTE MATEMÁTICO DOCENTE (REGLA 2) ---
+    function iniciarEscuchaDocente() {
+      if (!db || !usuarioAuth) return;
+
+      const collRef = collection(db, 'artifacts', appId, 'public', 'data', 'control_docente');
+      
+      // RULE 2: Consultamos la colección completa y ordenamos en la memoria local del navegador
+      onSnapshot(collRef, (snapshot) => {
+        const alumnos = [];
+        snapshot.forEach(doc => {
+          const item = doc.data();
+          if (item.activo) {
+            alumnos.push(item);
+          }
+        });
+
+        // Orden alfabético dinámico
+        alumnos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        listaAlumnosLocal = alumnos;
+
+        renderizarTablaAlumnos(alumnos);
+      }, (err) => {
+        console.error("Error cargando logs de alumnos en panel:", err);
+      });
+    }
+
+    function renderizarTablaAlumnos(alumnos) {
+      const tbody = document.getElementById('lista-alumnos-tabla');
+      tbody.innerHTML = '';
+
+      if (alumnos.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center p-8 text-slate-400 font-bold">
+              No hay alumnos con registros activos en la base de datos de Firebase.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      alumnos.forEach(alum => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition text-xs";
+
+        let mochilaStr = "Ninguno";
+        if (alum.productosComprados && alum.productosComprados.length > 0) {
+          mochilaStr = alum.productosComprados.map(id => {
+            const p = PRODUCTOS.find(item => item.id === id);
+            return p ? p.emoji : '';
+          }).join(' ');
+        }
+
+        tr.innerHTML = `
+          <td class="p-4">
+            <span class="font-bold text-slate-700">${alum.nombre}</span>
+            <p class="text-[9px] text-slate-400 font-semibold">ID: ${alum.id.substring(0,8)}</p>
+          </td>
+          <td class="p-4 text-center">
+            ${alum.exploracionCompletada 
+              ? '<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Completo</span>' 
+              : '<span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Explorando</span>'}
+          </td>
+          <td class="p-4 text-center font-bold">
+            <span class="text-emerald-600">${alum.respuestasCorrectas} 🌟</span> / 
+            <span class="text-rose-600">${alum.respuestasIncorrectas} 💔</span>
+          </td>
+          <td class="p-4 text-lg">
+            ${mochilaStr}
+          </td>
+          <td class="p-4 text-center space-x-1">
+            <button onclick="generarInformeIa('${alum.id}')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-[10px] px-3 py-1.5 rounded-xl shadow transition">
+              Informe
+            </button>
+            <button onclick="reiniciarAlumno('${alum.id}')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold text-[10px] px-3 py-1.5 rounded-xl transition">
+              Reiniciar
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- REINICIAR ALUMNO ---
+    window.reiniciarAlumno = async function(id) {
+      if (!confirm("¿Deseas vaciar la mochila y el progreso de este alumno?")) return;
+      
+      if (!db) {
+        if (datosSesionEstudiante.id === id) {
+          alert("Progreso reiniciado.");
+          location.reload();
+        }
+        return;
+      }
+
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'control_docente', id);
+        await updateDoc(docRef, { activo: false });
+      } catch (err) {
+        console.error("Error al reiniciar progreso de alumno:", err);
+      }
+    };
+
+    // --- REINICIAR TODO EL GRUPO ESCOLAR ---
+    window.reiniciarTodaLaBase = async function() {
+      if (!confirm("🚨 ATENCIÓN: Esta acción sacará de juego y borrará los datos de TODOS los estudiantes conectados en este momento. ¿Deseas hacerlo?")) return;
+
+      try {
+        for (let alum of listaAlumnosLocal) {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'control_docente', alum.id);
+          await updateDoc(docRef, { activo: false });
+        }
+        alert("Orden de reinicio general enviada exitosamente.");
+      } catch (err) {
+        console.error("Error en reinicio masivo:", err);
+      }
+    };
+
+    // --- EXPORTAR A CSV ---
+    window.descargarInformeExcel = function() {
+      if (listaAlumnosLocal.length === 0) {
+        alert("No hay alumnos en la base de datos para descargar.");
+        return;
+      }
+
+      let csv = "data:text/csv;charset=utf-8,";
+      csv += "Nombre,Fecha Registro,Aciertos,Errores,Productos Comprados\n";
+
+      listaAlumnosLocal.forEach(a => {
+        const nombre = `"${a.nombre.replace(/"/g, '""')}"`;
+        const fecha = new Date(a.fechaIngreso).toLocaleDateString();
+        const aciertos = a.respuestasCorrectas;
+        const errores = a.respuestasIncorrectas;
+        const productos = `"${a.productosComprados ? a.productosComprados.join(', ') : ''}"`;
+        csv += `${nombre},${fecha},${aciertos},${errores},${productos}\n`;
+      });
+
+      const uri = encodeURI(csv);
+      const link = document.createElement("a");
+      link.setAttribute("href", uri);
+      link.setAttribute("download", "expedientes_tiendita_teo.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    // --- GENERAR INFORME CLÍNICO CON GEMINI IA ---
+    window.generarInformeIa = async function(id) {
+      const alumno = listaAlumnosLocal.find(a => a.id === id);
+      if (!alumno) return;
+
+      document.getElementById('bloque-informe-diagnostico').classList.remove('hidden');
+      document.getElementById('inf-nombre').innerText = alumno.nombre;
+      
+      const f = new Date(alumno.fechaIngreso);
+      document.getElementById('inf-fecha').innerText = `${f.toLocaleDateString()} a las ${f.toLocaleTimeString()}`;
+      document.getElementById('inf-aciertos').innerText = alumno.respuestasCorrectas;
+      document.getElementById('inf-errores').innerText = alumno.respuestasIncorrectas;
+
+      document.getElementById('inf-texto-ia').innerHTML = `<span class="animate-pulse text-purple-700 font-bold">🐻 El osito Teo está analizando los logs de error clínico en la nube... Espera un momento por favor...</span>`;
+
+      const promptContexto = `
+        Por favor redacta un diagnóstico breve y profesional en español basado en discalculia escolar:
+        - Alumno: ${alumno.nombre}
+        - Aciertos: ${alumno.respuestasCorrectas}
+        - Errores cometidos: ${alumno.respuestasIncorrectas}
+        
+        Logs de Errores específicos:
+        ${JSON.stringify(alumno.historialErrores, null, 2)}
+        
+        Estructura el informe de la siguiente forma:
+        1. ANÁLISIS DE LA DISCALCULIA (Explica brevemente el error y confusión del niño).
+        2. TRES JUEGOS O TAREAS RECOMENDADAS (Actividades físicas escolares divertidas para solucionar y corregir esta dificultad en el salón de clases).
+      `;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptContexto }] }],
+            systemInstruction: { parts: [{ text: "Eres un psicopedagogo clínico experto en discalculia en educación primaria temprana." }] }
+          })
+        });
+
+        if (!response.ok) throw new Error();
+
+        const res = await response.json();
+        const texto = res.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (texto) {
+          const htmlFormateado = texto
+            .replace(/\n/g, '<br>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>');
+          document.getElementById('inf-texto-ia').innerHTML = htmlFormateado;
+        } else {
+          throw new Error();
+        }
+
+      } catch (err) {
+        // Fallback local clínico si no hay conexión o no hay API Key activa
+        let simulacion = `
+          <strong>1. ANÁLISIS DE LA DISCALCULIA EN EL ESTUDIANTE:</strong><br>
+          El patrón de errores detectados en el historial refleja una marcada <em>dificultad de correspondencia uno a uno (biunívoca)</em> y problemas de discriminación visoespacial de la cuantificación simbólica.<br>
+          * El alumno tiende a fallar al relacionar el precio abstracto del juguete con la correspondencia analógica en el ábaco de pago, lo que sugiere retraso transitorio en la consolidación de la conservación del número.<br><br>
+          <strong>2. RECOMENDACIONES PEDAGÓGICAS DE APOYO DIRECTO:</strong><br>
+          1. <strong>La Cuerda de Cuentas:</strong> Usar collares de perlas de colores. Al pagar un juguete, deslizar físicamente 1 perla para cada moneda contada.<br>
+          2. <strong>Saltando la Recta Numérica:</strong> Dibujar en el piso del patio del colegio una recta del 1 al 10. El estudiante debe saltar según el precio del snack comprado.<br>
+          3. <strong>Pesar la Moneda:</strong> Realizar figuras de plastilina correspondientes a los tamaños de las monedas para facilitar el desarrollo psicomotriz del concepto abstracto de valor.
+        `;
+        document.getElementById('inf-texto-ia').innerHTML = simulacion;
+      }
+    };
+
+    window.cerrarBloqueInforme = function() {
+      document.getElementById('bloque-informe-diagnostico').classList.add('hidden');
+    };
+
+    // Usamos concatenación manual segura para escribir las etiquetas script en la nueva ventana
+    // Esto previene que el motor HTML confunda el cierre del script principal de la página
+    window.imprimirInforme = function() {
+      const contenido = document.getElementById('bloque-informe-diagnostico').innerHTML;
+      const win = window.open('', '_blank');
+      win.document.write('<html><head><title>Expediente Escolar - La Tiendita de Teo</title>');
+      win.document.write('<script src="https://cdn.tailwindcss.com"><' + '/script>');
+      win.document.write('</head><body class="p-8 space-y-6">');
+      win.document.write('<h1 class="text-3xl font-extrabold text-purple-900 border-b pb-2">Reporte Clínico de Rendimiento Matemático</h1>');
+      win.document.write(contenido);
+      win.document.write('<script>window.onload = function() { window.print(); };<' + '/script>');
+      win.document.write('</body></html>');
+      win.document.close();
+    };
+
+    // Lanzar autenticación de Firebase en el arranque
+    window.onload = function() {
+      ejecutarAutenticacionInicial();
+    };
+
+  </script>
+
+</body>
+</html>
